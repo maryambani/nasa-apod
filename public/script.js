@@ -1,6 +1,4 @@
 const moonLogo = document.getElementById("logo");
-const resultsNav = document.getElementById("resultsNav");
-const favoritesNav = document.getElementById("favoritesNav");
 const imagesContainer = document.querySelector(".images-container");
 const saveConfirmed = document.querySelector(".save-confirmed");
 const loader = document.querySelector(".loader");
@@ -22,21 +20,17 @@ document.querySelectorAll(".navigation-link").forEach((n) =>
 
 // NASA API
 const count = 10;
+const maxAttempts = 4;
 
 let resultsArray = [];
 let favorites = {};
+let currentPage = "results";
 
 //Scroll to top, remove loader, show content
 function showContent(page) {
   window.scrollTo({ top: 0, behavior: "instant" });
   loader.classList.add("hidden");
-  if (page === "results") {
-    resultsNav.classList.remove("hidden");
-    favoritesNav.classList.add("hidden");
-  } else {
-    resultsNav.classList.add("hidden");
-    favoritesNav.classList.remove("hidden");
-  }
+  currentPage = page;
 }
 
 // Image load promise
@@ -60,7 +54,7 @@ function displayFavorites() {
 
   imagesContainer.textContent = "";
   const imagePromises = createDOMNodes("favorites");
-  Promise.all(imagePromises).then(() => {
+  Promise.allSettled(imagePromises).then(() => {
     showContent("favorites");
   });
 }
@@ -294,28 +288,41 @@ async function updateDOM(page) {
   // Reset DOM, Create DOM Nodes, Show Content
   imagesContainer.textContent = "";
   const imagePromises = createDOMNodes(page);
-  await Promise.all(imagePromises);
+  // allSettled: one broken image must not keep the loader up forever
+  await Promise.allSettled(imagePromises);
   showContent(page);
+}
+
+// Shown when NASA can't be reached, instead of loading forever
+function showError() {
+  loader.classList.add("hidden");
+  imagesContainer.textContent = "";
+  const message = document.createElement("h2");
+  message.textContent =
+    "NASA's images could not be loaded right now. Please try again in a moment.";
+  imagesContainer.appendChild(message);
 }
 
 // Get 10 Images from NASA API
 async function getNasaPictures() {
   // Show Loader
   loader.classList.remove("hidden");
-  // Keep fetching until there's 10 URLs with a valid image source
-  while (resultsArray.length < count) {
+  // Keep fetching until there's 10 valid images, giving up after a few failed tries
+  let attempts = 0;
+  while (resultsArray.length < count && attempts < maxAttempts) {
+    attempts++;
     try {
       const response = await fetch("/.netlify/functions/getImages");
       const data = await response.json();
-      // Filter out blogs with youtube or vimeo links as their image source
+      if (!response.ok) {
+        throw new Error(data.error || `Request failed (${response.status})`);
+      }
+      // Keep only still images that aren't already in the list
       const validResults = data.filter((result) => {
         return (
-          !result.url.includes("youtube.com") &&
-          !result.url.includes("youtu.be") &&
-          !result.url.includes("player.vimeo.com") &&
-          (result.url.endsWith(".jpg") ||
-            result.url.endsWith(".jpeg") ||
-            result.url.endsWith(".png"))
+          result.media_type === "image" &&
+          result.url &&
+          !resultsArray.some((item) => item.url === result.url)
         );
       });
       // Add the valid results to the resultsArray
@@ -324,6 +331,10 @@ async function getNasaPictures() {
       // Catch error here
       console.log("error fetching images:", error);
     }
+  }
+  if (resultsArray.length === 0) {
+    showError();
+    return;
   }
   resultsArray = resultsArray.slice(0, count);
   await updateDOM("results");
@@ -368,7 +379,7 @@ function removeFavorite(itemUrl, element) {
       element.setAttribute("onclick", `toggleFavorite('${itemUrl}', this)`);
     }
     // Only update the DOM if we are on the favorites page
-    if (!favoritesNav.classList.contains("hidden")) {
+    if (currentPage === "favorites") {
       updateDOM("favorites");
     }
   }
