@@ -5,7 +5,7 @@ This project is a generative blog that pulls data from NASA's Astronomy Picture 
 # Technologies
 
 The blog was built with Javascript using FetchAPI, Async/Await/ DOM manipulation and local storage. The challenge was to try to build the website using DOM manipulation as much as possible to create the generative blog where the articles change every time.
-Node.js, Express and Axios were used to access the API key securely.
+A Netlify function (`functions/getImages.js`) fetches the pictures from NASA's APOD Basic API (`https://science.nasa.gov/wp-json/wp/v2/apod-basic`), which replaced the old `api.nasa.gov/planetary/apod` endpoint in 2026 and does not need an API key.
 
 
 
