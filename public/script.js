@@ -59,6 +59,11 @@ function displayFavorites() {
   });
 }
 
+// Popup with the full article
+function showArticle(result) {
+  alert(`Title: ${result.title}\n\nFull explanation: ${result.explanation}`);
+}
+
 function createDOMNodes(page) {
   const imagePromises = [];
   // Load ResultsArray or Favorites
@@ -135,6 +140,7 @@ function createDOMNodes(page) {
     if (index < 3 && page === "results") {
       // Card Title
       cardTitle.classList.add("card-title");
+      cardTitle.onclick = () => showArticle(result);
       // Append card title to the card
       card.appendChild(cardTitle);
 
@@ -172,11 +178,7 @@ function createDOMNodes(page) {
         const readMoreButton = document.createElement("button");
         readMoreButton.textContent = "→ Read more";
         readMoreButton.classList.add("read-more-btn");
-        readMoreButton.onclick = () => {
-          alert(
-            `Title: ${result.title}\n\nFull explanation: ${result.explanation}`
-          );
-        };
+        readMoreButton.onclick = () => showArticle(result);
         // Append elements to the card
         footer.append(date);
         rightSide.appendChild(cardTitle);
@@ -208,11 +210,7 @@ function createDOMNodes(page) {
         const readMoreButton = document.createElement("button");
         readMoreButton.textContent = "→ Read more";
         readMoreButton.classList.add("read-more-btn");
-        readMoreButton.onclick = () => {
-          alert(
-            `Title: ${result.title}\n\nFull explanation: ${result.explanation}`
-          );
-        };
+        readMoreButton.onclick = () => showArticle(result);
         // Append elements to the card
         footer.append(date);
         leftSide.appendChild(cardTitle);
@@ -224,6 +222,7 @@ function createDOMNodes(page) {
       } else if (index >= 6 && index <= 8 && page === "results") {
         // Card Title
         cardTitle.classList.add("card-title-block");
+        cardTitle.onclick = () => showArticle(result);
         // Append
         card.appendChild(cardTitle);
         newBlockThreeContainer.appendChild(spacer3);
