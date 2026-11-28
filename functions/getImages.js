@@ -4,7 +4,7 @@
 // It needs no API key.
 // Guide: https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf
 const API_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
-const FIELDS = "date,title,media_type,explanation,copyright,hdurl,permalink";
+const FIELDS = "date,title,media_type,explanation,copyright,hdurl";
 
 const FIRST_APOD = Date.UTC(1995, 5, 20);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -59,7 +59,6 @@ function toResult(post) {
     media_type: post.media_type,
     url: preview.href,
     hdurl: post.hdurl,
-    permalink: post.permalink,
     ...(copyright && { copyright }),
   };
 }
